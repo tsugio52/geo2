@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>高校数学A：空間図形（立体幾何）ビジュアル・マスターラボ 第2弾</title>
+<style>
+:root {
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --surface-alt: #eef2f7;
+  --navy: #1b365d;
+  --navy-light: #2b4c7e;
+  --accent: #d96b27;
+  --accent-soft: #fff3eb;
+  --teal: #1d7a74;
+  --teal-soft: #e6f4f3;
+  --purple: #7c3aed;
+  --purple-soft: #f3e8ff;
+  --danger: #c0392b;
+  --danger-soft: #fdecea;
+  --text: #1e293b;
+  --muted: #5a6a82;
+  --border: #d5dde8;
+  --radius: 10px;
+  --shadow: 0 2px 8px rgba(27, 54, 93, 0.08);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+}
+header {
+  background: var(--navy);
+  color: #fff;
+  padding: 20px 24px 16px;
+  border-bottom: 4px solid var(--accent);
+}
+header .meta { font-size: 0.84rem; opacity: 0.85; letter-spacing: 0.04em; }
+header h1 { margin: 4px 0 4px; font-size: 1.48rem; font-weight: 700; }
+header p { margin: 0; font-size: 0.92rem; opacity: 0.92; }
+.tabs {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  background: var(--surface); padding: 10px 20px;
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 20;
+}
+.tab-btn {
+  border: 1px solid var(--border); background: var(--surface-alt); color: var(--navy);
+  padding: 9px 15px; border-radius: 8px; cursor: pointer;
+  font-size: 0.9rem; font-weight: 600; transition: all 0.15s ease;
+}
+.tab-btn:hover { background: #e1e8f2; }
+.tab-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+main { max-width: 1120px; margin: 20px auto 48px; padding: 0 18px; }
+.panel { display: none; }
+.panel.active { display: block; }
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 18px 22px; margin-bottom: 18px;
+  box-shadow: var(--shadow);
+}
+.card h2 {
+  margin: 0 0 10px; font-size: 1.18rem; color: var(--navy);
+  border-left: 4px solid var(--accent); padding-left: 10px;
+}
+.card h3 { margin: 14px 0 8px; font-size: 1.02rem; color: var(--navy-light); }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.grid-cut { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; align-items: stretch; }
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  border: 1px solid var(--navy); background: var(--navy); color: #fff;
+  padding: 7px 13px; border-radius: 7px; cursor: pointer;
+  font-size: 0.85rem; font-weight: 600; transition: all 0.15s;
+}
+.btn:hover { background: var(--navy-light); }
+.btn.secondary { background: var(--surface); color: var(--navy); }
+.btn.secondary:hover { background: var(--surface-alt); }
+.btn.accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.teal { background: var(--teal); border-color: var(--teal); color: #fff; }
+.btn.active-mode { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 7px; margin: 8px 0; align-items: center; }
+
+.callout {
+  background: var(--surface-alt); border-left: 4px solid var(--navy);
+  padding: 12px 15px; border-radius: 0 8px 8px 0; margin: 10px 0; font-size: 0.92rem;
+}
+.callout.accent { background: var(--accent-soft); border-left-color: var(--accent); }
+.callout.teal { background: var(--teal-soft); border-left-color: var(--teal); }
+.callout.danger { background: var(--danger-soft); border-left-color: var(--danger); }
+.callout.purple { background: var(--purple-soft); border-left-color: var(--purple); }
+
+.badge {
+  display: inline-block; padding: 2px 9px; border-radius: 999px;
+  font-size: 0.78rem; font-weight: 700; background: var(--surface-alt);
+  color: var(--navy); border: 1px solid var(--border);
+}
+.badge.accent { background: var(--accent-soft); color: var(--accent); border-color: #f3c6a7; }
+.badge.teal { background: var(--teal-soft); color: var(--teal); border-color: #a9dad6; }
+
+.svg-stage {
+  background: radial-gradient(circle at 50% 42%, #ffffff 0%, #eef3f9 100%);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  position: relative;
+}
+.svg-stage:active { cursor: grabbing; }
+.drag-hint {
+  position: absolute; bottom: 8px; right: 12px;
+  font-size: 0.76rem; color: var(--muted); background: rgba(255,255,255,0.86);
+  padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); pointer-events: none;
+}
+
+.toggle-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 11px; border-radius: 999px; border: 1.5px solid var(--border);
+  background: #fff; font-size: 0.83rem; font-weight: 700; cursor: pointer;
+}
+.toggle-chip input { margin: 0; cursor: pointer; }
+
+.slider-bar {
+  display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
+  background: var(--surface-alt); padding: 10px 14px; border-radius: 8px; margin: 10px 0;
+}
+.slider-item { flex: 1; min-width: 210px; }
+.slider-item label { display: flex; justify-content: space-between; font-size: 0.83rem; font-weight: 700; color: var(--navy); margin-bottom: 2px; }
+input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+.math-box {
+  background: #0f172a; color: #f8fafc; padding: 13px 16px; border-radius: 8px;
+  font-family: "Cambria Math", "Georgia", "Times New Roman", serif;
+  font-size: 1.04rem; line-height: 1.75; margin: 10px 0;
+}
+.frac {
+  display: inline-flex; flex-direction: column; align-items: center;
+  vertical-align: middle; margin: 0 3px; font-size: 0.9em; line-height: 1.15;
+}
+.frac .num { border-bottom: 1.5px solid currentColor; padding: 0 4px 1px; }
+.frac .den { padding: 1px 4px 0; }
+
+.info-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 10px;
+}
+.stat-tile {
+  background: var(--surface-alt); border: 1px solid var(--border);
+  border-radius: 8px; padding: 9px 12px; font-size: 0.86rem;
+}
+.stat-tile strong { display: block; color: var(--navy); font-size: 0.94rem; margin-bottom: 2px; }
+
+table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.86rem; }
+th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+th { background: var(--surface-alt); color: var(--navy); }
+.quiz-box {
+  border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px;
+  margin-bottom: 12px; background: #fff;
+}
+.small { font-size: 0.84rem; color: var(--muted); }
+footer {
+  text-align: center; padding: 16px; color: var(--muted);
+  font-size: 0.82rem; border-top: 1px solid var(--border); background: var(--surface);
+}
+@media (max-width: 760px) {
+  .grid-cut { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  header { padding: 14px 16px; }
+  header h1 { font-size: 1.18rem; }
+  .tabs { padding: 8px 10px; overflow-x: auto; flex-wrap: nowrap; }
+  .tab-btn { white-space: nowrap; flex-shrink: 0; font-size: 0.82rem; padding: 8px 10px; }
+  main { padding: 0 10px; }
+  .card { padding: 14px; }
+  .math-box { font-size: 0.94rem; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="meta">高校数学A「空間図形」＆入試立体幾何 ／ 完全スタンドアローン 3D インタラクティブアプリ</div>
+  <h1>高校幾何ビジュアル・マスターラボ 第2弾（立体・空間図形編）</h1>
+  <p>指やマウスで3D空間をぐりぐり回しながら、正多面体＆オイラーの定理・立方体の切断・三垂線の定理・正四面体の体積と球を直感でマスターする</p>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button class="tab-btn active" onclick="openTab('t1', this)">1. 正多面体＆オイラーの定理 (3D)</button>
+  <button class="tab-btn" onclick="openTab('t2', this)">2. 立方体の切断シミュレータ (3D)</button>
+  <button class="tab-btn" onclick="openTab('t3', this)">3. 三垂線の定理＆正四面体 (3D)</button>
+  <button class="tab-btn" onclick="openTab('t4', this)">4. 空間図形まとめ＆確認クイズ (6問)</button>
+</nav>
+
+<main>
+  <!-- TAB 1: PLATONIC SOLIDS & EULER'S FORMULA -->
+  <section id="t1" class="panel active">
+    <div class="card">
+      <h2>3D正多面体 ＆ オイラーの多面体定理（ドラッグで360°回転！）</h2>
+      <p class="small">すべての面が合同な正多角形で、どの頂点にも同じ数の面が集まる「正多面体」は世界に5種類だけ。<strong>双対多面体</strong>をオンにすると、面の中心を結んだ内側の立体が浮かび上がります。</p>
+
+      <div class="btn-row" id="solid-btns">
+        <button class="btn active-mode" data-solid="tetra" onclick="selectSolid('tetra')">正四面体</button>
+        <button class="btn secondary" data-solid="cube" onclick="selectSolid('cube')">正六面体（立方体）</button>
+        <button class="btn secondary" data-solid="octa" onclick="selectSolid('octa')">正八面体</button>
+        <button class="btn secondary" data-solid="dodeca" onclick="selectSolid('dodeca')">正十二面体</button>
+        <button class="btn secondary" data-solid="icosa" onclick="selectSolid('icosa')">正二十面体</button>
+      </div>
+
+      <div class="btn-row">
+        <label class="toggle-chip"><input type="checkbox" id="pl-solid" checked onchange="renderPlatonic()">半透明の面を表示</label>
+        <label class="toggle-chip"><input type="checkbox" id="pl-dual" onchange="renderPlatonic()">✨ 双対多面体（面の中心を結ぶ）</label>
+        <label class="toggle-chip"><input type="checkbox" id="pl-spin" checked onchange="toggleSpin()">自動回転</label>
+      </div>
+
+      <div class="svg-stage" id="stage-platonic" style="margin-top:8px;">
+        <svg id="svg-platonic" viewBox="0 0 760 390" width="100%" style="display:block;"></svg>
+        <div class="drag-hint">🖱️ ドラッグで3D回転</div>
+      </div>
+
+      <div class="math-box" id="euler-formula"></div>
+      <div class="info-grid" id="solid-stats"></div>
+      <div class="callout teal" id="solid-why"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: CUBE CROSS-SECTION LAB -->
+  <section id="t2" class="panel">
+    <div class="card">
+      <h2>立方体の切断シミュレータ（3D回転＋切断面スライド）</h2>
+      <p class="small">入試超頻出の「立方体の切り口」。プリセットを選んだあと、<strong>「切断面の平行移動スライダー」</strong>を動かすと、切り口が <strong>正三角形 → 六角形 → 正六角形 → 正三角形</strong> と連続変化する様子が見えます！</p>
+
+      <div class="btn-row" id="cut-presets">
+        <button class="btn active-mode" data-cut="hex" onclick="selectCut('hex')">① 正六角形（中点6つ）</button>
+        <button class="btn secondary" data-cut="eqtri" onclick="selectCut('eqtri')">② 正三角形</button>
+        <button class="btn secondary" data-cut="rect" onclick="selectCut('rect')">③ 長方形</button>
+        <button class="btn secondary" data-cut="trap" onclick="selectCut('trap')">④ 台形（平行な面）</button>
+        <button class="btn secondary" data-cut="rhomb" onclick="selectCut('rhomb')">⑤ ひし形</button>
+        <button class="btn secondary" data-cut="pent" onclick="selectCut('pent')">⑥ 五角形</button>
+      </div>
+
+      <div class="slider-bar">
+        <div class="slider-item">
+          <label><span>切断面の平行移動（法線方向にスライド）</span><span id="cut-d-val">d = 0.00</span></label>
+          <input type="range" id="cut-d" min="-1.65" max="1.65" step="0.02" value="0" oninput="onCutSlide()">
+        </div>
+        <button class="btn secondary" onclick="resetCutView()">↺ 視点をリセット</button>
+      </div>
+
+      <div class="grid-cut">
+        <div class="svg-stage" id="stage-cut">
+          <svg id="svg-cut" viewBox="0 0 540 390" width="100%" style="display:block;"></svg>
+          <div class="drag-hint">🖱️ ドラッグで3D回転</div>
+        </div>
+        <div class="card" style="margin:0;padding:14px;background:#fbfcfe;display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <h3 style="margin:0 0 6px;font-size:0.95rem;">切り口の真上図（実寸比）</h3>
+            <svg id="svg-cut2d" viewBox="0 0 220 220" width="100%" style="display:block;background:#fff;border:1px solid var(--border);border-radius:8px;"></svg>
+          </div>
+          <div id="cut-info" class="callout accent" style="margin:10px 0 0;font-size:0.86rem;"></div>
+        </div>
+      </div>
+
+      <div class="callout teal" style="margin-top:12px;">
+        <strong>立方体切断の3大鉄則（これだけで全問題が解ける）：</strong><br>
+        ① 同じ面にある2点はそのまま線分で結ぶ　② <strong>向かい合う平行な面には、必ず平行な切り口</strong>ができる　③ 面を延長して交点を探す。なお立方体は6面なので<strong>七角形以上の切り口は絶対に作れません</strong>。
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: THREE PERPENDICULARS & REGULAR TETRAHEDRON -->
+  <section id="t3" class="panel">
+    <div class="card">
+      <h2>空間図形の核心：三垂線の定理 ＆ 正四面体 3Dラボ</h2>
+      <div class="btn-row">
+        <button class="btn active-mode" id="sp-3perp" onclick="setSpaceMode('3perp')">① 三垂線の定理（3D体験）</button>
+        <button class="btn secondary" id="sp-tet" onclick="setSpaceMode('tet')">② 正四面体の高さ・体積・外接球／内接球</button>
+      </div>
+
+      <!-- Sub-controls for 3perp -->
+      <div id="ctrl-3perp">
+        <div class="btn-row">
+          <span class="small" style="font-weight:700;">強調する流れ：</span>
+          <button class="btn secondary" id="tp-s1" style="padding:5px 10px;font-size:0.8rem;" onclick="setPerpStep(1)">型① PO⊥α, OH⊥ℓ ⇒ PH⊥ℓ</button>
+          <button class="btn secondary" id="tp-s2" style="padding:5px 10px;font-size:0.8rem;" onclick="setPerpStep(2)">型② PO⊥α, PH⊥ℓ ⇒ OH⊥ℓ</button>
+          <button class="btn secondary" id="tp-s3" style="padding:5px 10px;font-size:0.8rem;" onclick="setPerpStep(3)">型③ PH⊥ℓ, OH⊥ℓ, PO⊥OH ⇒ PO⊥α</button>
+        </div>
+        <div class="slider-bar">
+          <div class="slider-item">
+            <label><span>点 P の高さ（PO）</span><span id="p-h-val">1.30</span></label>
+            <input type="range" id="p-h-slider" min="0.5" max="1.8" step="0.05" value="1.30" oninput="renderSpace()">
+          </div>
+          <div class="slider-item">
+            <label><span>直線 ℓ 上の点 Q を動かして角度確認</span><span id="p-q-val">Q = H（最短）</span></label>
+            <input type="range" id="p-q-slider" min="-1.1" max="1.1" step="0.05" value="0" oninput="renderSpace()">
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-controls for Regular Tetrahedron -->
+      <div id="ctrl-tet" style="display:none;">
+        <div class="btn-row">
+          <label class="toggle-chip"><input type="checkbox" id="tet-slice" checked onchange="renderSpace()">切断三角形 △ABM（2D断面）</label>
+          <label class="toggle-chip"><input type="checkbox" id="tet-out" checked onchange="renderSpace()">外接球（半径 R）</label>
+          <label class="toggle-chip"><input type="checkbox" id="tet-in" checked onchange="renderSpace()">内接球（半径 r）</label>
+        </div>
+        <div class="slider-bar">
+          <div class="slider-item">
+            <label><span>正四面体の1辺の長さ a</span><span id="tet-a-val">a = 6</span></label>
+            <input type="range" id="tet-a-slider" min="2" max="12" step="2" value="6" oninput="renderSpace()">
+          </div>
+        </div>
+      </div>
+
+      <div class="svg-stage" id="stage-space" style="margin-top:8px;">
+        <svg id="svg-space" viewBox="0 0 760 400" width="100%" style="display:block;"></svg>
+        <div class="drag-hint">🖱️ ドラッグで3D回転（横から・真上から見られます）</div>
+      </div>
+
+      <div class="math-box" id="space-formula"></div>
+      <div class="callout purple" id="space-tip"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: CHEAT SHEET & QUIZ -->
+  <section id="t4" class="panel">
+    <div class="card">
+      <h2>高校数学A「空間図形」重要公式・定理まとめ</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <tr><th>テーマ</th><th>公式・ルール</th><th>入試でのつまずき回避ポイント</th></tr>
+          <tr><td><strong>オイラーの多面体定理</strong></td><td><strong>V − E + F = 2</strong></td><td>穴のない凸多面体ならすべて成立。辺の数 E は「(1面の辺数×F) ÷ 2」で即算出。</td></tr>
+          <tr><td><strong>正多面体が5種の理由</strong></td><td>1頂点に集まる内角の和 <strong>&lt; 360°</strong></td><td>正六角形は 120°×3 = 360° で平面になるため立体が作れない。</td></tr>
+          <tr><td><strong>立方体の切断</strong></td><td>平行な面には平行な切り口</td><td>切り口は三角形〜六角形のみ。各辺の中点6つを通ると<strong>正六角形</strong>になる。</td></tr>
+          <tr><td><strong>三垂線の定理</strong></td><td>PO⊥α かつ OH⊥ℓ ⇔ PH⊥ℓ</td><td>空間の直角三角形を2つ組み合わせて「斜めの垂線」を証明・計算する道具。</td></tr>
+          <tr><td><strong>正四面体（1辺 a）</strong></td><td>高さ = (√6/3)a、体積 = (√2/12)a³</td><td>底面の重心Hと辺の中点Mを通る<strong>断面 △ABM</strong>を取り出せば平面図形に帰着！</td></tr>
+          <tr><td><strong>正四面体の球</strong></td><td>外接球 R = (√6/4)a、内接球 r = (√6/12)a</td><td>中心Oは高さAHを <strong>AO : OH = 3 : 1</strong> に内分（R : r = 3 : 1）。</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>空間図形 実戦確認クイズ（全6問）</h2>
+      <p class="small">3Dラボで回して見たイメージを思い出しながら解いてみましょう。</p>
+      <div id="quiz-area"></div>
+    </div>
+  </section>
+</main>
+
+<footer>高校数学A「空間図形」ビジュアル・マスターラボ 第2弾 ／ 完全スタンドアローン HTML（オフライン動作）</footer>
+
+<script>
+// === TAB SWITCH ===
+function openTab(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// === LIGHTWEIGHT 3D MATH ENGINE ===
+function rot3D(p, rx, ry) {
+  const cy = Math.cos(ry), sy = Math.sin(ry);
+  const cx = Math.cos(rx), sx = Math.sin(rx);
+  // Rotate around Y then X
+  const x1 = p[0] * cy + p[2] * sy;
+  const z1 = -p[0] * sy + p[2] * cy;
+  const y2 = p[1] * cx - z1 * sx;
+  const z2 = p[1] * sx + z1 * cx;
+  return [x1, y2, z2];
+}
+function project3D(p, rx, ry, cx, cy, scale, camDist = 4.6) {
+  const r = rot3D(p, rx, ry);
+  const f = camDist / (camDist - r[2]);
+  return { x: cx + r[0] * scale * f, y: cy - r[1] * scale * f, z: r[2], f };
+}
+function attachDrag3D(stageEl, stateObj, onRender) {
+  let dragging = false, lx = 0, ly = 0;
+  stageEl.addEventListener('pointerdown', e => {
+    dragging = true; lx = e.clientX; ly = e.clientY;
+    stageEl.setPointerCapture(e.pointerId);
+    if (stateObj.onDragStart) stateObj.onDragStart();
+  });
+  stageEl.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - lx, dy = e.clientY - ly;
+    lx = e.clientX; ly = e.clientY;
+    stateObj.ry += dx * 0.01;
+    stateObj.rx = Math.max(-1.45, Math.min(1.45, stateObj.rx + dy * 0.01));
+    onRender();
+  });
+  const end = () => { dragging = false; };
+  stageEl.addEventListener('pointerup', end);
+  stageEl.addEventListener('pointercancel', end);
+}
+
+// ==================================================
+// TAB 1: PLATONIC SOLIDS & EULER'S FORMULA
+// ==================================================
+const SOLIDS = {"tetra": {"name": "正四面体", "faceType": "正三角形", "faceSides": 3, "deg": 3, "intAngle": 60, "dual": "正四面体（自己双対）", "v": [[0.57735, 0.57735, 0.57735], [0.57735, -0.57735, -0.57735], [-0.57735, 0.57735, -0.57735], [-0.57735, -0.57735, 0.57735]], "f": [[2, 0, 1], [3, 1, 0], [2, 3, 0], [3, 2, 1]], "e": [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]], "dv": [[0.19245, 0.19245, -0.19245], [0.19245, -0.19245, 0.19245], [-0.19245, 0.19245, 0.19245], [-0.19245, -0.19245, -0.19245]], "de": [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]]}, "cube": {"name": "正六面体（立方体）", "faceType": "正方形", "faceSides": 4, "deg": 3, "intAngle": 90, "dual": "正八面体", "v": [[-0.57735, -0.57735, -0.57735], [-0.57735, -0.57735, 0.57735], [-0.57735, 0.57735, -0.57735], [-0.57735, 0.57735, 0.57735], [0.57735, -0.57735, -0.57735], [0.57735, -0.57735, 0.57735], [0.57735, 0.57735, -0.57735], [0.57735, 0.57735, 0.57735]], "f": [[0, 1, 3, 2], [5, 4, 6, 7], [1, 0, 4, 5], [2, 3, 7, 6], [0, 2, 6, 4], [3, 1, 5, 7]], "e": [[0, 1], [0, 2], [0, 4], [1, 3], [1, 5], [2, 3], [2, 6], [3, 7], [4, 5], [4, 6], [5, 7], [6, 7]], "dv": [[-0.57735, 0.0, 0.0], [0.57735, 0.0, 0.0], [0.0, -0.57735, 0.0], [0.0, 0.57735, 0.0], [0.0, 0.0, -0.57735], [0.0, 0.0, 0.57735]], "de": [[0, 2], [0, 3], [0, 4], [0, 5], [1, 2], [1, 3], [1, 4], [1, 5], [2, 4], [2, 5], [3, 4], [3, 5]]}, "octa": {"name": "正八面体", "faceType": "正三角形", "faceSides": 3, "deg": 4, "intAngle": 60, "dual": "正六面体（立方体）", "v": [[1.0, 0.0, 0.0], [-1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, -1.0, 0.0], [0.0, 0.0, 1.0], [0.0, 0.0, -1.0]], "f": [[2, 4, 0], [4, 3, 0], [3, 5, 0], [5, 2, 0], [1, 4, 2], [1, 3, 4], [1, 5, 3], [1, 2, 5]], "e": [[0, 2], [0, 3], [0, 4], [0, 5], [1, 2], [1, 3], [1, 4], [1, 5], [2, 4], [2, 5], [3, 4], [3, 5]], "dv": [[0.33333, 0.33333, 0.33333], [0.33333, -0.33333, 0.33333], [0.33333, -0.33333, -0.33333], [0.33333, 0.33333, -0.33333], [-0.33333, 0.33333, 0.33333], [-0.33333, -0.33333, 0.33333], [-0.33333, -0.33333, -0.33333], [-0.33333, 0.33333, -0.33333]], "de": [[0, 1], [0, 3], [0, 4], [1, 2], [1, 5], [2, 3], [2, 6], [3, 7], [4, 5], [4, 7], [5, 6], [6, 7]]}, "dodeca": {"name": "正十二面体", "faceType": "正五角形", "faceSides": 5, "deg": 3, "intAngle": 108, "dual": "正二十面体", "v": [[0.35682, 0.0, 0.93417], [-0.35682, 0.0, 0.93417], [0.0, 0.93417, 0.35682], [0.57735, 0.57735, 0.57735], [-0.57735, 0.57735, 0.57735], [0.0, -0.93417, 0.35682], [0.57735, -0.57735, 0.57735], [-0.57735, -0.57735, 0.57735], [0.35682, 0.0, -0.93417], [-0.35682, 0.0, -0.93417], [0.0, 0.93417, -0.35682], [0.57735, 0.57735, -0.57735], [-0.57735, 0.57735, -0.57735], [0.0, -0.93417, -0.35682], [0.57735, -0.57735, -0.57735], [-0.57735, -0.57735, -0.57735], [0.93417, 0.35682, 0.0], [-0.93417, 0.35682, 0.0], [0.93417, -0.35682, 0.0], [-0.93417, -0.35682, 0.0]], "f": [[4, 1, 0, 3, 2], [1, 7, 5, 6, 0], [9, 12, 10, 11, 8], [15, 9, 8, 14, 13], [10, 2, 3, 16, 11], [12, 17, 4, 2, 10], [5, 13, 14, 18, 6], [7, 19, 15, 13, 5], [6, 18, 16, 3, 0], [18, 14, 8, 11, 16], [19, 7, 1, 4, 17], [15, 19, 17, 12, 9]], "e": [[0, 1], [0, 3], [0, 6], [1, 4], [1, 7], [2, 3], [2, 4], [2, 10], [3, 16], [4, 17], [5, 6], [5, 7], [5, 13], [6, 18], [7, 19], [8, 9], [8, 11], [8, 14], [9, 12], [9, 15], [10, 11], [10, 12], [11, 16], [12, 17], [13, 14], [13, 15], [14, 18], [15, 19], [16, 18], [17, 19]], "dv": [[0.0, 0.41777, 0.67597], [0.0, -0.41777, 0.67597], [0.0, 0.41777, -0.67597], [0.0, -0.41777, -0.67597], [0.41777, 0.67597, 0.0], [-0.41777, 0.67597, 0.0], [0.41777, -0.67597, 0.0], [-0.41777, -0.67597, 0.0], [0.67597, 0.0, 0.41777], [0.67597, 0.0, -0.41777], [-0.67597, 0.0, 0.41777], [-0.67597, 0.0, -0.41777]], "de": [[0, 1], [0, 4], [0, 5], [0, 8], [0, 10], [1, 6], [1, 7], [1, 8], [1, 10], [2, 3], [2, 4], [2, 5], [2, 9], [2, 11], [3, 6], [3, 7], [3, 9], [3, 11], [4, 5], [4, 8], [4, 9], [5, 10], [5, 11], [6, 7], [6, 8], [6, 9], [7, 10], [7, 11], [8, 9], [10, 11]]}, "icosa": {"name": "正二十面体", "faceType": "正三角形", "faceSides": 3, "deg": 5, "intAngle": 60, "dual": "正十二面体", "v": [[0.0, 0.52573, 0.85065], [0.0, -0.52573, 0.85065], [0.0, 0.52573, -0.85065], [0.0, -0.52573, -0.85065], [0.52573, 0.85065, 0.0], [-0.52573, 0.85065, 0.0], [0.52573, -0.85065, 0.0], [-0.52573, -0.85065, 0.0], [0.85065, 0.0, 0.52573], [0.85065, 0.0, -0.52573], [-0.85065, 0.0, 0.52573], [-0.85065, 0.0, -0.52573]], "f": [[0, 1, 8], [10, 1, 0], [5, 0, 4], [0, 8, 4], [5, 10, 0], [7, 6, 1], [1, 6, 8], [10, 7, 1], [3, 2, 9], [11, 2, 3], [5, 4, 2], [2, 4, 9], [11, 5, 2], [7, 3, 6], [3, 9, 6], [7, 11, 3], [8, 9, 4], [11, 10, 5], [6, 9, 8], [7, 10, 11]], "e": [[0, 1], [0, 4], [0, 5], [0, 8], [0, 10], [1, 6], [1, 7], [1, 8], [1, 10], [2, 3], [2, 4], [2, 5], [2, 9], [2, 11], [3, 6], [3, 7], [3, 9], [3, 11], [4, 5], [4, 8], [4, 9], [5, 10], [5, 11], [6, 7], [6, 8], [6, 9], [7, 10], [7, 11], [8, 9], [10, 11]], "dv": [[0.28355, 0.0, 0.74234], [-0.28355, 0.0, 0.74234], [0.0, 0.74234, 0.28355], [0.45879, 0.45879, 0.45879], [-0.45879, 0.45879, 0.45879], [0.0, -0.74234, 0.28355], [0.45879, -0.45879, 0.45879], [-0.45879, -0.45879, 0.45879], [0.28355, 0.0, -0.74234], [-0.28355, 0.0, -0.74234], [0.0, 0.74234, -0.28355], [0.45879, 0.45879, -0.45879], [-0.45879, 0.45879, -0.45879], [0.0, -0.74234, -0.28355], [0.45879, -0.45879, -0.45879], [-0.45879, -0.45879, -0.45879], [0.74234, 0.28355, 0.0], [-0.74234, 0.28355, 0.0], [0.74234, -0.28355, 0.0], [-0.74234, -0.28355, 0.0]], "de": [[0, 1], [0, 3], [0, 6], [1, 4], [1, 7], [2, 3], [2, 4], [2, 10], [3, 16], [4, 17], [5, 6], [5, 7], [5, 13], [6, 18], [7, 19], [8, 9], [8, 11], [8, 14], [9, 12], [9, 15], [10, 11], [10, 12], [11, 16], [12, 17], [13, 14], [13, 15], [14, 18], [15, 19], [16, 18], [17, 19]]}};
+let curSolidKey = 'tetra';
+const plView = { rx: 0.42, ry: 0.65, onDragStart: () => {
+  const sp = document.getElementById('pl-spin');
+  if (sp.checked) { sp.checked = false; toggleSpin(); }
+}};
+let spinTimer = null;
+
+function selectSolid(key) {
+  curSolidKey = key;
+  document.querySelectorAll('#solid-btns button').forEach(b => {
+    b.className = b.getAttribute('data-solid') === key ? 'btn active-mode' : 'btn secondary';
+  });
+  renderPlatonic();
+}
+
+function toggleSpin() {
+  const on = document.getElementById('pl-spin').checked;
+  if (spinTimer) { cancelAnimationFrame(spinTimer); spinTimer = null; }
+  if (on) {
+    const loop = () => {
+      if (!document.getElementById('pl-spin').checked) return;
+      plView.ry += 0.008;
+      renderPlatonic();
+      spinTimer = requestAnimationFrame(loop);
+    };
+    spinTimer = requestAnimationFrame(loop);
+  }
+}
+
+function renderPlatonic() {
+  const sol = SOLIDS[curSolidKey];
+  const svg = document.getElementById('svg-platonic');
+  const showFaces = document.getElementById('pl-solid').checked;
+  const showDual = document.getElementById('pl-dual').checked;
+  const cx = 380, cy = 195, sc = 132;
+
+  const pVerts = sol.v.map(p => project3D(p, plView.rx, plView.ry, cx, cy, sc));
+
+  // Build sortable faces
+  let items = [];
+  if (showFaces) {
+    sol.f.forEach((fIdx, fi) => {
+      const pts = fIdx.map(i => pVerts[i]);
+      const avgZ = pts.reduce((a, b) => a + b.z, 0) / pts.length;
+      // Compute screen normal for simple shading
+      const p0 = rot3D(sol.v[fIdx[0]], plView.rx, plView.ry);
+      const p1 = rot3D(sol.v[fIdx[1]], plView.rx, plView.ry);
+      const p2 = rot3D(sol.v[fIdx[2]], plView.rx, plView.ry);
+      const ux = p1[0]-p0[0], uy = p1[1]-p0[1], uz = p1[2]-p0[2];
+      const vx = p2[0]-p0[0], vy = p2[1]-p0[1], vz = p2[2]-p0[2];
+      let nx = uy*vz - uz*vy, ny = uz*vx - ux*vz, nz = ux*vy - uy*vx;
+      const nlen = Math.hypot(nx, ny, nz) || 1;
+      nx /= nlen; ny /= nlen; nz /= nlen;
+      // Ensure outward normal
+      const midR = fIdx.reduce((acc, i) => {
+        const r = rot3D(sol.v[i], plView.rx, plView.ry);
+        return [acc[0]+r[0], acc[1]+r[1], acc[2]+r[2]];
+      }, [0,0,0]);
+      if (nx*midR[0] + ny*midR[1] + nz*midR[2] < 0) { nx=-nx; ny=-ny; nz=-nz; }
+      // Directional light from top-left-front
+      const light = Math.max(0.25, Math.min(1, 0.55 + 0.35 * (-0.4*nx + 0.5*ny + 0.75*nz)));
+      const shade = Math.round(235 - light * 75);
+      const rCol = Math.round(35 + light * 45);
+      const gCol = Math.round(95 + light * 65);
+      const bCol = Math.round(145 + light * 75);
+      const fill = `rgba(${rCol},${gCol},${bCol},${showDual ? 0.22 : 0.42})`;
+      items.push({ z: avgZ, svg: `<polygon points="${pts.map(p=>`${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}" fill="${fill}" stroke="#1b365d" stroke-width="1.6" stroke-linejoin="round"/>` });
+    });
+  } else {
+    sol.e.forEach(([a, b]) => {
+      const pa = pVerts[a], pb = pVerts[b];
+      items.push({ z: (pa.z + pb.z)/2, svg: `<line x1="${pa.x.toFixed(1)}" y1="${pa.y.toFixed(1)}" x2="${pb.x.toFixed(1)}" y2="${pb.y.toFixed(1)}" stroke="#1b365d" stroke-width="2"/>` });
+    });
+  }
+
+  // Dual polyhedron
+  if (showDual) {
+    const dVerts = sol.dv.map(p => project3D(p, plView.rx, plView.ry, cx, cy, sc));
+    sol.de.forEach(([a, b]) => {
+      const pa = dVerts[a], pb = dVerts[b];
+      items.push({ z: (pa.z + pb.z)/2 + 0.01, svg: `<line x1="${pa.x.toFixed(1)}" y1="${pa.y.toFixed(1)}" x2="${pb.x.toFixed(1)}" y2="${pb.y.toFixed(1)}" stroke="#d96b27" stroke-width="2.4"/>` });
+    });
+    dVerts.forEach(p => {
+      items.push({ z: p.z + 0.02, svg: `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.2" fill="#d96b27" stroke="#fff" stroke-width="1.2"/>` });
+    });
+  }
+
+  // Vertices
+  pVerts.forEach(p => {
+    items.push({ z: p.z + 0.03, svg: `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#1b365d" stroke="#fff" stroke-width="1.3"/>` });
+  });
+
+  items.sort((a, b) => a.z - b.z);
+  svg.innerHTML = items.map(x => x.svg).join('');
+
+  const V = sol.v.length, E = sol.e.length, F = sol.f.length;
+  const angSum = sol.deg * sol.intAngle;
+  document.getElementById('euler-formula').innerHTML = `
+    <span style="color:#fbbf24;font-weight:700;">【オイラーの多面体定理：${sol.name}】</span>
+    頂点 V = <strong style="color:#93c5fd;">${V}</strong>、
+    辺 E = <strong style="color:#fb923c;">${E}</strong>、
+    面 F = <strong style="color:#5eead4;">${F}</strong>
+    　⇒　<strong>V − E + F = ${V} − ${E} + ${F} = <span style="color:#5eead4;font-size:1.2em;">${V - E + F}</span></strong>
+  `;
+  document.getElementById('solid-stats').innerHTML = `
+    <div class="stat-tile"><strong>1つの面の形</strong>${sol.faceType}（内角 ${sol.intAngle}°）</div>
+    <div class="stat-tile"><strong>1頂点に集まる面</strong>${sol.deg} 面（和 = ${angSum}° &lt; 360°）</div>
+    <div class="stat-tile"><strong>双対多面体</strong>${sol.dual}</div>
+    <div class="stat-tile"><strong>辺の数 E の計算</strong>(${sol.faceSides} × ${F}) ÷ 2 = ${E}</div>
+  `;
+  document.getElementById('solid-why').innerHTML =
+    `<strong>なぜ正多面体は5種類しかないの？</strong> 1つの頂点に面が3つ以上集まり、その内角の和が <strong>360° 未満</strong>でないと立体に折りたためません。正三角形（60°×3, 4, 5）、正方形（90°×3）、正五角形（108°×3）の計5通りだけが可能で、正六角形は 120°×3 = 360° となり平面に敷き詰まってしまいます。`;
+}
+attachDrag3D(document.getElementById('stage-platonic'), plView, renderPlatonic);
+
+// ==================================================
+// TAB 2: CUBE CROSS-SECTION SIMULATOR
+// ==================================================
+const CUBE_V = [
+  [-1, 1, 1], [1, 1, 1], [1, 1,-1], [-1, 1,-1], // Top: A, B, C, D (y=1)
+  [-1,-1, 1], [1,-1, 1], [1,-1,-1], [-1,-1,-1]  // Bot: E, F, G, H (y=-1)
+];
+const CUBE_LBL = ['A','B','C','D','E','F','G','H'];
+const CUBE_EDGES = [
+  [0,1],[1,2],[2,3],[3,0],
+  [4,5],[5,6],[6,7],[7,4],
+  [0,4],[1,5],[2,6],[3,7]
+];
+const CUBE_FACES = [
+  [0,1,2,3], [4,5,6,7], [0,1,5,4], [2,3,7,6], [0,3,7,4], [1,2,6,5]
+];
+
+const CUT_PRESETS = {
+  hex:   { name:'正六角形（体対角線に垂直）', n:[1, 1, 1], d:0.0, desc:'辺の中点6つを通る王道の切り口。スライダーを動かすと「正三角形 → 六角形 → 正六角形 → 正三角形」と変身します！' },
+  eqtri: { name:'正三角形', n:[1, 1, 1], d:0.78, desc:'1つの頂点（B）の周りを3辺等距離で切り落とすと正三角形になります。' },
+  rect:  { name:'長方形', n:[1, 1, 0], d:0.0, desc:'1つの辺に平行な平面で切ると、向かい合う2組の切り口が平行で直角に交わる長方形になります。' },
+  trap:  { name:'台形（等脚台形）', n:[1, 1.8, 0.6], d:0.35, desc:'上面と下面（平行な2面）にできる切り口が必ず平行になるため、台形が現れます。' },
+  rhomb: { name:'ひし形', n:[1, 2, 1], d:0.0, desc:'対角の頂点2つと、残りの2辺の中点を通る切り口。4辺の長さがすべて等しいひし形になります。' },
+  pent:  { name:'五角形', n:[1.0, 1.35, 0.72], d:0.18, desc:'6面のうち5面と交わるように傾けると五角形ができます（対面の切り口どうしは平行です）。' }
+};
+
+let curCutKey = 'hex';
+let cutNormal = [1, 1, 1];
+let cutD = 0.0;
+const cutView = { rx: 0.45, ry: -0.62 };
+
+function norm3(v) {
+  const l = Math.hypot(v[0], v[1], v[2]) || 1;
+  return [v[0]/l, v[1]/l, v[2]/l];
+}
+
+function selectCut(key) {
+  curCutKey = key;
+  document.querySelectorAll('#cut-presets button').forEach(b => {
+    b.className = b.getAttribute('data-cut') === key ? 'btn active-mode' : 'btn secondary';
+  });
+  cutNormal = norm3(CUT_PRESETS[key].n);
+  cutD = CUT_PRESETS[key].d;
+  document.getElementById('cut-d').value = cutD;
+  renderCut();
+}
+
+function onCutSlide() {
+  cutD = parseFloat(document.getElementById('cut-d').value);
+  renderCut();
+}
+
+function resetCutView() {
+  cutView.rx = 0.45; cutView.ry = -0.62;
+  renderCut();
+}
+
+function computeCubeSlice(n, d) {
+  // Plane: n . p = d
+  const pts = [];
+  const cutEdgeIdx = [];
+  CUBE_EDGES.forEach(([i, j], ei) => {
+    const a = CUBE_V[i], b = CUBE_V[j];
+    const da = a[0]*n[0] + a[1]*n[1] + a[2]*n[2] - d;
+    const db = b[0]*n[0] + b[1]*n[1] + b[2]*n[2] - d;
+    if (Math.abs(da) < 1e-5 && Math.abs(db) < 1e-5) {
+      pts.push(a, b);
+    } else if (Math.abs(da) < 1e-5) {
+      pts.push(a);
+    } else if (Math.abs(db) < 1e-5) {
+      pts.push(b);
+    } else if (da * db < 0) {
+      const t = da / (da - db);
+      pts.push([a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, a[2]+(b[2]-a[2])*t]);
+      cutEdgeIdx.push(ei);
+    }
+  });
+  // Deduplicate points
+  const uniq = [];
+  for (const p of pts) {
+    if (!uniq.some(q => Math.hypot(p[0]-q[0], p[1]-q[1], p[2]-q[2]) < 1e-3)) uniq.push(p);
+  }
+  if (uniq.length < 3) return { pts: [], pts2d: [], cutEdgeIdx };
+
+  // Build 2D orthonormal basis (u, v) on the cutting plane
+  const cx = uniq.reduce((s,p)=>s+p[0],0)/uniq.length;
+  const cy = uniq.reduce((s,p)=>s+p[1],0)/uniq.length;
+  const cz = uniq.reduce((s,p)=>s+p[2],0)/uniq.length;
+  const ref = Math.abs(n[0]) < 0.8 ? [1,0,0] : [0,1,0];
+  let ux = ref[1]*n[2]-ref[2]*n[1], uy = ref[2]*n[0]-ref[0]*n[2], uz = ref[0]*n[1]-ref[1]*n[0];
+  const ul = Math.hypot(ux,uy,uz) || 1;
+  ux/=ul; uy/=ul; uz/=ul;
+  const vx = n[1]*uz-n[2]*uy, vy = n[2]*ux-n[0]*uz, vz = n[0]*uy-n[1]*ux;
+
+  const withAng = uniq.map(p => {
+    const dx = p[0]-cx, dy = p[1]-cy, dz = p[2]-cz;
+    const x2 = dx*ux + dy*uy + dz*uz;
+    const y2 = dx*vx + dy*vy + dz*vz;
+    return { p, x2, y2, ang: Math.atan2(y2, x2) };
+  }).sort((a,b) => a.ang - b.ang);
+
+  return {
+    pts: withAng.map(o => o.p),
+    pts2d: withAng.map(o => [o.x2, o.y2]),
+    cutEdgeIdx
+  };
+}
+
+function classifyPoly(pts) {
+  const n = pts.length;
+  if (n < 3) return '切り口なし（平面が立方体の外）';
+  const lens = pts.map((p, i) => {
+    const q = pts[(i+1)%n];
+    return Math.hypot(p[0]-q[0], p[1]-q[1], p[2]-q[2]);
+  });
+  const allEq = lens.every(l => Math.abs(l - lens[0]) < 0.04);
+  const dotAngle = i => {
+    const prev = pts[(i-1+n)%n], cur = pts[i], nxt = pts[(i+1)%n];
+    const v1 = [prev[0]-cur[0], prev[1]-cur[1], prev[2]-cur[2]];
+    const v2 = [nxt[0]-cur[0], nxt[1]-cur[1], nxt[2]-cur[2]];
+    return (v1[0]*v2[0]+v1[1]*v2[1]+v1[2]*v2[2]) / ((Math.hypot(...v1)*Math.hypot(...v2)) || 1);
+  };
+  if (n === 3) {
+    if (allEq) return '正三角形';
+    const sorted = [...lens].sort((a,b)=>a-b);
+    if (Math.abs(sorted[0]-sorted[1]) < 0.04 || Math.abs(sorted[1]-sorted[2]) < 0.04) return '二等辺三角形';
+    return '三角形';
+  }
+  if (n === 4) {
+    const allRight = [0,1,2,3].every(i => Math.abs(dotAngle(i)) < 0.04);
+    if (allEq && allRight) return '正方形';
+    if (allRight) return '長方形';
+    if (allEq) return 'ひし形';
+    return '台形（四角形）';
+  }
+  if (n === 5) return '五角形';
+  if (n === 6) return allEq ? '正六角形' : '六角形';
+  return `${n}角形`;
+}
+
+function renderCut() {
+  document.getElementById('cut-d-val').textContent = `d = ${cutD.toFixed(2)}`;
+  const svg = document.getElementById('svg-cut');
+  const cx = 270, cy = 195, sc = 100;
+  const pV = CUBE_V.map(p => project3D(p, cutView.rx, cutView.ry, cx, cy, sc));
+  const { pts, pts2d } = computeCubeSlice(cutNormal, cutD);
+
+  let s = '';
+  // Draw translucent cube faces (depth sorted)
+  const fItems = CUBE_FACES.map(fIdx => {
+    const fPts = fIdx.map(i => pV[i]);
+    const avgZ = fPts.reduce((a,b)=>a+b.z,0)/4;
+    return { z: avgZ, svg: `<polygon points="${fPts.map(p=>`${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}" fill="rgba(27,54,93,0.06)" stroke="#94a3b8" stroke-width="1"/>` };
+  });
+  fItems.sort((a,b)=>a.z-b.z);
+  s += fItems.map(x=>x.svg).join('');
+
+  // Cube edges (back edges dashed, front edges solid)
+  CUBE_EDGES.forEach(([i, j]) => {
+    const pa = pV[i], pb = pV[j];
+    const isBack = (pa.z + pb.z) / 2 < -0.25;
+    s += `<line x1="${pa.x.toFixed(1)}" y1="${pa.y.toFixed(1)}" x2="${pb.x.toFixed(1)}" y2="${pb.y.toFixed(1)}" stroke="#1b365d" stroke-width="${isBack?1.3:2.1}" stroke-dasharray="${isBack?'5 4':''}" opacity="${isBack?0.55:0.95}"/>`;
+  });
+
+  // Slice polygon!
+  if (pts.length >= 3) {
+    const pSlice = pts.map(p => project3D(p, cutView.rx, cutView.ry, cx, cy, sc));
+    s += `<polygon points="${pSlice.map(p=>`${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}" fill="rgba(217,107,39,0.42)" stroke="#d96b27" stroke-width="3.2" stroke-linejoin="round"/>`;
+    pSlice.forEach(p => {
+      s += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5" fill="#d96b27" stroke="#fff" stroke-width="1.8"/>`;
+    });
+  }
+
+  // Vertex labels
+  pV.forEach((p, i) => {
+    const ox = p.x > cx ? 12 : -12;
+    const oy = p.y > cy ? 14 : -8;
+    s += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5" fill="#1b365d"/>`;
+    s += `<text x="${(p.x+ox).toFixed(1)}" y="${(p.y+oy).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="800" fill="#1b365d">${CUBE_LBL[i]}</text>`;
+  });
+  svg.innerHTML = s;
+
+  // Render 2D True-Shape Cross Section
+  const svg2 = document.getElementById('svg-cut2d');
+  const polyName = classifyPoly(pts);
+  if (pts2d.length >= 3) {
+    const sc2 = 58;
+    const str2 = pts2d.map(([x,y]) => `${(110 + x*sc2).toFixed(1)},${(110 - y*sc2).toFixed(1)}`).join(' ');
+    // Compute 2D polygon area (shoelace) for unit cube (edge length = 2 in coords, so divide by 4 for 1x1x1 cube)
+    let area2 = 0;
+    for (let i = 0; i < pts2d.length; i++) {
+      const [x1,y1] = pts2d[i], [x2,y2] = pts2d[(i+1)%pts2d.length];
+      area2 += x1*y2 - x2*y1;
+    }
+    const unitArea = Math.abs(area2) / 2 / 4; // normalized to 1x1x1 cube
+    svg2.innerHTML = `
+      <polygon points="${str2}" fill="rgba(217,107,39,0.28)" stroke="#d96b27" stroke-width="2.6" stroke-linejoin="round"/>
+      ${pts2d.map(([x,y])=>`<circle cx="${(110+x*sc2).toFixed(1)}" cy="${(110-y*sc2).toFixed(1)}" r="4" fill="#d96b27"/>`).join('')}
+      <text x="110" y="206" text-anchor="middle" font-size="12" font-weight="800" fill="#1b365d">${polyName}（面積比 ${unitArea.toFixed(3)}）</text>
+    `;
+    document.getElementById('cut-info').innerHTML =
+      `<span class="badge accent">${pts.length}角形</span> <strong>${polyName}</strong><br>${CUT_PRESETS[curCutKey].desc}`;
+  } else {
+    svg2.innerHTML = `<text x="110" y="114" text-anchor="middle" font-size="12" fill="#64748b">切り口がありません</text>`;
+    document.getElementById('cut-info').innerHTML = `スライダーを中央付近へ戻すと立方体を切断します。`;
+  }
+}
+attachDrag3D(document.getElementById('stage-cut'), cutView, renderCut);
+
+// ==================================================
+// TAB 3: THREE PERPENDICULARS & REGULAR TETRAHEDRON
+// ==================================================
+let spaceMode = '3perp';
+let perpStep = 1;
+const spView = { rx: 0.42, ry: -0.58 };
+
+function setSpaceMode(m) {
+  spaceMode = m;
+  document.getElementById('sp-3perp').className = m === '3perp' ? 'btn active-mode' : 'btn secondary';
+  document.getElementById('sp-tet').className = m === 'tet' ? 'btn active-mode' : 'btn secondary';
+  document.getElementById('ctrl-3perp').style.display = m === '3perp' ? 'block' : 'none';
+  document.getElementById('ctrl-tet').style.display = m === 'tet' ? 'block' : 'none';
+  renderSpace();
+}
+
+function setPerpStep(st) {
+  perpStep = st;
+  [1,2,3].forEach(k => document.getElementById('tp-s'+k).className = k===st ? 'btn active-mode' : 'btn secondary');
+  renderSpace();
+}
+
+function drawRightAngle3D(vtx, dir1, dir2, size, rx, ry, cx, cy, sc, col) {
+  const u1 = norm3(dir1), u2 = norm3(dir2);
+  const p1 = [vtx[0]+u1[0]*size, vtx[1]+u1[1]*size, vtx[2]+u1[2]*size];
+  const p2 = [p1[0]+u2[0]*size, p1[1]+u2[1]*size, p1[2]+u2[2]*size];
+  const p3 = [vtx[0]+u2[0]*size, vtx[1]+u2[1]*size, vtx[2]+u2[2]*size];
+  const q1 = project3D(p1, rx, ry, cx, cy, sc);
+  const q2 = project3D(p2, rx, ry, cx, cy, sc);
+  const q3 = project3D(p3, rx, ry, cx, cy, sc);
+  return `<polyline points="${q1.x.toFixed(1)},${q1.y.toFixed(1)} ${q2.x.toFixed(1)},${q2.y.toFixed(1)} ${q3.x.toFixed(1)},${q3.y.toFixed(1)}" fill="none" stroke="${col}" stroke-width="2"/>`;
+}
+
+function renderSpace() {
+  const svg = document.getElementById('svg-space');
+  const cx = 380, cy = 225, sc = 115;
+  const proj = p => project3D(p, spView.rx, spView.ry, cx, cy, sc);
+
+  if (spaceMode === '3perp') {
+    const hVal = parseFloat(document.getElementById('p-h-slider').value);
+    const qPos = parseFloat(document.getElementById('p-q-slider').value);
+    document.getElementById('p-h-val').textContent = hVal.toFixed(2);
+    document.getElementById('p-q-val').textContent = Math.abs(qPos) < 0.04 ? 'Q = H（垂直・最短！）' : `ずらし量 = ${qPos.toFixed(2)}`;
+
+    // Plane alpha: y = -0.5, x in [-1.8, 1.8], z in [-1.5, 1.5]
+    const y0 = -0.55;
+    const plCorners = [[-1.8,y0,-1.4],[1.8,y0,-1.4],[1.8,y0,1.4],[-1.8,y0,1.4]].map(proj);
+    const O = [-0.55, y0, 0.0];
+    const P = [-0.55, y0 + hVal, 0.0];
+    const H = [0.65, y0, 0.0];
+    const L1 = [0.65, y0, -1.25], L2 = [0.65, y0, 1.25];
+    const Q = [0.65, y0, qPos];
+
+    const pO = proj(O), pP = proj(P), pH = proj(H), pL1 = proj(L1), pL2 = proj(L2), pQ = proj(Q);
+
+    let s = '';
+    // Plane alpha
+    s += `<polygon points="${plCorners.map(p=>`${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}" fill="rgba(27,54,93,0.08)" stroke="#64748b" stroke-width="1.5"/>`;
+    s += `<text x="${(plCorners[3].x+18).toFixed(1)}" y="${(plCorners[3].y-10).toFixed(1)}" font-size="14" font-weight="800" fill="#1b365d">平面 α</text>`;
+
+    // Line l
+    s += `<line x1="${pL1.x.toFixed(1)}" y1="${pL1.y.toFixed(1)}" x2="${pL2.x.toFixed(1)}" y2="${pL2.y.toFixed(1)}" stroke="#1b365d" stroke-width="3"/>`;
+    s += `<text x="${(pL2.x+10).toFixed(1)}" y="${(pL2.y+4).toFixed(1)}" font-size="14" font-weight="800" fill="#1b365d">直線 ℓ</text>`;
+
+    // Triangle POH
+    s += `<polygon points="${pP.x.toFixed(1)},${pP.y.toFixed(1)} ${pO.x.toFixed(1)},${pO.y.toFixed(1)} ${pH.x.toFixed(1)},${pH.y.toFixed(1)}" fill="rgba(217,107,39,0.14)" stroke="none"/>`;
+
+    const cPO = perpStep === 3 ? '#c0392b' : '#2563eb';
+    const cOH = perpStep === 2 ? '#c0392b' : '#1d7a74';
+    const cPH = perpStep === 1 ? '#c0392b' : '#d96b27';
+
+    // Right angle markers
+    s += drawRightAngle3D(O, [0,1,0], [1,0,0], 0.20, spView.rx, spView.ry, cx, cy, sc, cPO);
+    s += drawRightAngle3D(H, [-1,0,0], [0,0,1], 0.20, spView.rx, spView.ry, cx, cy, sc, cOH);
+    s += drawRightAngle3D(H, [P[0]-H[0], P[1]-H[1], P[2]-H[2]], [0,0,1], 0.20, spView.rx, spView.ry, cx, cy, sc, cPH);
+
+    // Segments PO, OH, PH
+    s += `<line x1="${pP.x.toFixed(1)}" y1="${pP.y.toFixed(1)}" x2="${pO.x.toFixed(1)}" y2="${pO.y.toFixed(1)}" stroke="${cPO}" stroke-width="${perpStep===3?3.8:2.8}"/>`;
+    s += `<line x1="${pO.x.toFixed(1)}" y1="${pO.y.toFixed(1)}" x2="${pH.x.toFixed(1)}" y2="${pH.y.toFixed(1)}" stroke="${cOH}" stroke-width="${perpStep===2?3.8:2.8}"/>`;
+    s += `<line x1="${pP.x.toFixed(1)}" y1="${pP.y.toFixed(1)}" x2="${pH.x.toFixed(1)}" y2="${pH.y.toFixed(1)}" stroke="${cPH}" stroke-width="${perpStep===1?3.8:2.8}"/>`;
+
+    // Optional movable Q on line l
+    if (Math.abs(qPos) >= 0.04) {
+      s += `<line x1="${pP.x.toFixed(1)}" y1="${pP.y.toFixed(1)}" x2="${pQ.x.toFixed(1)}" y2="${pQ.y.toFixed(1)}" stroke="#7c3aed" stroke-width="2" stroke-dasharray="5 3"/>`;
+      s += `<line x1="${pO.x.toFixed(1)}" y1="${pO.y.toFixed(1)}" x2="${pQ.x.toFixed(1)}" y2="${pQ.y.toFixed(1)}" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+      s += `<circle cx="${pQ.x.toFixed(1)}" cy="${pQ.y.toFixed(1)}" r="5" fill="#7c3aed" stroke="#fff" stroke-width="1.6"/>`;
+      s += `<text x="${(pQ.x+11).toFixed(1)}" y="${(pQ.y+4).toFixed(1)}" font-size="13" font-weight="800" fill="#7c3aed">Q</text>`;
+    }
+
+    // Points P, O, H
+    [['P', pP, '#d96b27', 0, -13], ['O', pO, '#2563eb', -15, 6], ['H', pH, '#1d7a74', 14, -8]].forEach(([lbl, pt, col, ox, oy]) => {
+      s += `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="6" fill="${col}" stroke="#fff" stroke-width="2"/>`;
+      s += `<text x="${(pt.x+ox).toFixed(1)}" y="${(pt.y+oy).toFixed(1)}" text-anchor="middle" font-size="14" font-weight="800" fill="${col}">${lbl}</text>`;
+    });
+
+    svg.innerHTML = s;
+
+    const lenPO = hVal, lenOH = 1.2, lenPH = Math.hypot(lenPO, lenOH);
+    const lenPQ = Math.hypot(lenPO, lenOH, qPos);
+    const angPQl = Math.acos(Math.abs(qPos) / lenPQ) * 180 / Math.PI;
+    const msgs = {
+      1: `<strong>型①（一番よく使う）：</strong> <span style="color:#93c5fd;">PO ⊥ α</span> かつ <span style="color:#5eead4;">OH ⊥ ℓ</span> ならば ⇒ <strong style="color:#fca5a5;">PH ⊥ ℓ</strong>（赤が結論！）`,
+      2: `<strong>型②（逆向き）：</strong> <span style="color:#93c5fd;">PO ⊥ α</span> かつ <span style="color:#fb923c;">PH ⊥ ℓ</span> ならば ⇒ <strong style="color:#fca5a5;">OH ⊥ ℓ</strong>（赤が結論！）`,
+      3: `<strong>型③（平面への垂直証明）：</strong> <span style="color:#fb923c;">PH ⊥ ℓ</span>, <span style="color:#5eead4;">OH ⊥ ℓ</span>, PO ⊥ OH ならば ⇒ <strong style="color:#fca5a5;">PO ⊥ α</strong>`
+    };
+    document.getElementById('space-formula').innerHTML = `
+      ${msgs[perpStep]}<br>
+      <span style="font-size:0.9rem;color:#cbd5e1;">三平方の確認：PO=${lenPO.toFixed(2)}, OH=${lenOH.toFixed(2)} ⇒ PH = √(PO²+OH²) = <strong>${lenPH.toFixed(2)}</strong>` +
+      (Math.abs(qPos) >= 0.04 ? ` ／ PQ = ${lenPQ.toFixed(2)}（∠PQℓ = ${angPQl.toFixed(1)}° ≠ 90°）` : `（∠PHℓ = 90.0°・最短距離！）`) + `</span>
+    `;
+    document.getElementById('space-tip').innerHTML =
+      `<strong>なぜ成り立つ？（直感証明）：</strong> 直線 ℓ は「PO にも垂直、OH にも垂直」なので、2直線 PO・OH がつくる<strong>オレンジ色の平面 POH 全体に対して垂直</strong>になります。だから平面 POH に含まれる斜めの線 <strong>PH とも必ず 90°</strong> に交わります！`;
+
+  } else {
+    // REGULAR TETRAHEDRON 3D LAB
+    const aVal = parseFloat(document.getElementById('tet-a-slider').value);
+    document.getElementById('tet-a-val').textContent = `a = ${aVal}`;
+    const showSlice = document.getElementById('tet-slice').checked;
+    const showOut = document.getElementById('tet-out').checked;
+    const showIn = document.getElementById('tet-in').checked;
+
+    // Regular tetrahedron centered at origin, base BCD horizontal at y = -h/4, apex A at y = 3h/4
+    const sLen = 2.05; // visual edge length
+    const h = Math.sqrt(6) / 3 * sLen;
+    const rBase = Math.sqrt(3) / 3 * sLen;
+    const yBase = -h / 4;
+    const A = [0, 3*h/4, 0];
+    const B = [-rBase, yBase, 0];
+    const C = [rBase/2, yBase, sLen/2];
+    const D = [rBase/2, yBase, -sLen/2];
+    const H = [0, yBase, 0]; // centroid of BCD
+    const M = [rBase/2, yBase, 0]; // midpoint of CD
+    const O = [0, 0, 0]; // center (3:1 division of AH)
+
+    const pA = proj(A), pB = proj(B), pC = proj(C), pD = proj(D), pH = proj(H), pM = proj(M), pO = proj(O);
+    const R_vis = (Math.sqrt(6)/4) * sLen * sc * pO.f;
+    const r_vis = (Math.sqrt(6)/12) * sLen * sc * pO.f;
+
+    let s = '';
+    // Circumsphere & Insphere (projected circles centered at O)
+    if (showOut) {
+      s += `<circle cx="${pO.x.toFixed(1)}" cy="${pO.y.toFixed(1)}" r="${R_vis.toFixed(1)}" fill="rgba(37,99,235,0.06)" stroke="#2563eb" stroke-width="1.6" stroke-dasharray="6 4"/>`;
+    }
+    if (showIn) {
+      s += `<circle cx="${pO.x.toFixed(1)}" cy="${pO.y.toFixed(1)}" r="${r_vis.toFixed(1)}" fill="rgba(29,122,116,0.16)" stroke="#1d7a74" stroke-width="1.8"/>`;
+    }
+
+    // Base triangle BCD
+    s += `<polygon points="${pB.x.toFixed(1)},${pB.y.toFixed(1)} ${pC.x.toFixed(1)},${pC.y.toFixed(1)} ${pD.x.toFixed(1)},${pD.y.toFixed(1)}" fill="rgba(27,54,93,0.07)" stroke="#1b365d" stroke-width="2"/>`;
+
+    // Cross-section slice ABM
+    if (showSlice) {
+      s += `<polygon points="${pA.x.toFixed(1)},${pA.y.toFixed(1)} ${pB.x.toFixed(1)},${pB.y.toFixed(1)} ${pM.x.toFixed(1)},${pM.y.toFixed(1)}" fill="rgba(217,107,39,0.25)" stroke="#d96b27" stroke-width="2.2"/>`;
+      s += `<circle cx="${pM.x.toFixed(1)}" cy="${pM.y.toFixed(1)}" r="4.5" fill="#d96b27" stroke="#fff" stroke-width="1.5"/>`;
+      s += `<text x="${(pM.x+14).toFixed(1)}" y="${(pM.y+4).toFixed(1)}" font-size="13" font-weight="800" fill="#d96b27">M(中点)</text>`;
+    }
+
+    // Remaining edges AB, AC, AD
+    [[pA,pB],[pA,pC],[pA,pD]].forEach(([u,v]) => {
+      s += `<line x1="${u.x.toFixed(1)}" y1="${u.y.toFixed(1)}" x2="${v.x.toFixed(1)}" y2="${v.y.toFixed(1)}" stroke="#1b365d" stroke-width="2.2"/>`;
+    });
+
+    // Altitude AH and Center O
+    s += `<line x1="${pA.x.toFixed(1)}" y1="${pA.y.toFixed(1)}" x2="${pH.x.toFixed(1)}" y2="${pH.y.toFixed(1)}" stroke="#c0392b" stroke-width="2.6" stroke-dasharray="5 3"/>`;
+    s += drawRightAngle3D(H, [0,1,0], [1,0,0], 0.18, spView.rx, spView.ry, cx, cy, sc, '#c0392b');
+
+    [['A', pA, '#1b365d', 0, -13], ['B', pB, '#1b365d', -15, 6], ['C', pC, '#1b365d', 14, 12], ['D', pD, '#1b365d', 14, -6],
+     ['H(重心)', pH, '#c0392b', -4, 18], ['O(中心)', pO, '#2563eb', 28, 4]].forEach(([lbl, pt, col, ox, oy]) => {
+      s += `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="5" fill="${col}" stroke="#fff" stroke-width="1.8"/>`;
+      s += `<text x="${(pt.x+ox).toFixed(1)}" y="${(pt.y+oy).toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="800" fill="${col}">${lbl}</text>`;
+    });
+
+    svg.innerHTML = s;
+
+    const hNum = (Math.sqrt(6)/3 * aVal).toFixed(2);
+    const rOutNum = (Math.sqrt(6)/4 * aVal).toFixed(2);
+    const rInNum = (Math.sqrt(6)/12 * aVal).toFixed(2);
+    const volNum = (Math.sqrt(2)/12 * aVal * aVal * aVal).toFixed(2);
+
+    document.getElementById('space-formula').innerHTML = `
+      <span style="color:#fbbf24;font-weight:700;">【1辺 a = ${aVal} の正四面体】</span>
+      高さ AH = <span class="frac"><span class="num">√6</span><span class="den">3</span></span>a ≈ <strong style="color:#fca5a5;">${hNum}</strong> ／
+      体積 V = <span class="frac"><span class="num">√2</span><span class="den">12</span></span>a³ ≈ <strong style="color:#5eead4;">${volNum}</strong><br>
+      外接球半径 R = <span class="frac"><span class="num">√6</span><span class="den">4</span></span>a ≈ <strong style="color:#93c5fd;">${rOutNum}</strong> ／
+      内接球半径 r = <span class="frac"><span class="num">√6</span><span class="den">12</span></span>a ≈ <strong style="color:#5eead4;">${rInNum}</strong>（常に <strong>R : r = 3 : 1</strong>）
+    `;
+    document.getElementById('space-tip').innerHTML =
+      `<strong>解き方の王道：</strong>オレンジ色の断面 <strong>△ABM</strong>（AB=a, AM=BM=(√3/2)a の二等辺三角形）を取り出せば、BH = (2/3)BM = (√3/3)a から三平方の定理一発で高さ AH が求まります。さらに体積を4つの小四面体 O-BCD などに分けると、OH = (1/4)AH すなわち <strong>AO : OH = 3 : 1</strong> も一瞬で証明できます！`;
+  }
+}
+attachDrag3D(document.getElementById('stage-space'), spView, renderSpace);
+
+// ==================================================
+// TAB 4: QUIZ (6 QUESTIONS)
+// ==================================================
+const quizList = [
+  {
+    q: 'Q1. 正十二面体（すべての面が正五角形・F = 12）の辺の数 E と頂点の数 V の組み合わせとして正しいものは？',
+    opts: ['E = 30, V = 20', 'E = 30, V = 12', 'E = 24, V = 14'],
+    ans: 0,
+    exp: '辺の数 E = (5 × 12) ÷ 2 = <strong>30</strong>。オイラーの多面体定理 V − 30 + 12 = 2 より V = <strong>20</strong> です。'
+  },
+  {
+    q: 'Q2. 立方体のすべての面の中心（6点）を隣り合う面どうしで結ぶと、内部にできる正多面体はどれ？',
+    opts: ['正四面体', '正八面体', '正十二面体'],
+    ans: 1,
+    exp: '<strong>正八面体</strong>です（立方体と正八面体は互いに「双対」の関係）。タブ1で立方体を選び「双対多面体」をオンにして確認できます！'
+  },
+  {
+    q: 'Q3. 1つの平面で立方体を切断するとき、切り口の形として「絶対に作れない」ものはどれ？',
+    opts: ['正六角形', '五角形', '正五角形'],
+    ans: 2,
+    exp: '<strong>正五角形</strong>は作れません！立方体の向かい合う平行な面には平行な切り口ができるため、五角形の切り口には必ず平行な辺の組が含まれ、平行な辺をもたない正五角形は不可能です。'
+  },
+  {
+    q: 'Q4. 三垂線の定理において、点 P から平面 α に下ろした垂線の足を O とし、平面 α 上の直線 ℓ に O から垂線 OH を下ろしたとき、必ず成り立つのは？',
+    opts: ['PH ⊥ ℓ', 'PO = OH', 'PH // α'],
+    ans: 0,
+    exp: '<strong>PH ⊥ ℓ</strong> が必ず成り立ちます。直線 ℓ が平面 POH 全体に垂直になるためです。'
+  },
+  {
+    q: 'Q5. 1辺の長さが a の正四面体において、外接球の半径 R と内接球の半径 r の比 R : r は常にいくつ？',
+    opts: ['2 : 1', '3 : 1', '√3 : 1'],
+    ans: 1,
+    exp: '正四面体の中心 O は高さ AH を <strong>3 : 1</strong> に内分するため、外接球半径 R (= AO) と内接球半径 r (= OH) の比は常に <strong>3 : 1</strong> です。'
+  },
+  {
+    q: 'Q6. 空間内にある2直線 ℓ, m が「交わらず、かつ平行でもない」位置関係を何と呼ぶ？',
+    opts: ['垂直の位置', 'ねじれの位置', '斜交の位置'],
+    ans: 1,
+    exp: '<strong>ねじれの位置</strong>です。同一平面上にない2直線の関係で、空間図形特有の概念です。'
+  }
+];
+
+function renderQuiz() {
+  document.getElementById('quiz-area').innerHTML = quizList.map((item, i) => `
+    <div class="quiz-box">
+      <div style="font-weight:700;margin-bottom:6px;">${item.q}</div>
+      <div class="btn-row" style="margin:4px 0;">
+        ${item.opts.map((o, j) => `<button class="btn secondary" onclick="ansQuiz(${i},${j})">${o}</button>`).join('')}
+      </div>
+      <div id="qz-res-${i}"></div>
+    </div>
+  `).join('');
+}
+function ansQuiz(i, j) {
+  const ok = j === quizList[i].ans;
+  document.getElementById('qz-res-' + i).innerHTML = `<div class="callout ${ok?'teal':'danger'}" style="margin:6px 0 0;"><strong>${ok?'正解！':'惜しい！'}</strong> ${quizList[i].exp}</div>`;
+}
+
+// Init
+renderPlatonic();
+toggleSpin();
+selectCut('hex');
+setPerpStep(1);
+renderQuiz();
+</script>
+</body>
+</html>
